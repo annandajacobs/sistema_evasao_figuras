@@ -33,49 +33,20 @@ def salvar(fig, saida: Path, nome: str):
     plt.close(fig)
 
 
-
-def fig_00_evasao_parcial(dados: Path, saida: Path):
-    df = pd.read_csv(dados / "evasao_parcial.csv")
-    g = (df.groupby("pontuacao", as_index=False)
-           .agg(AUC=("AUC", "mean"),
-                ep=("EP_acima_33", "mean"),
-                demais=("demais_acima_33", "mean")))
-    ordem = ["Apenas desempenho", "IRE sem acesso", "IREf", "IRE"]
-    g["ordem"] = g["pontuacao"].map({v:i for i,v in enumerate(ordem)})
-    g = g.sort_values("ordem")
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
-    x = np.arange(len(g))
-    axes[0].bar(x, g["AUC"])
-    axes[0].set_xticks(x, g["pontuacao"], rotation=20, ha="right")
-    axes[0].set_ylabel("AUC")
-    axes[0].set_ylim(0.45, 1.02)
-    axes[0].set_title("Separação da evasão parcial")
-    axes[0].grid(axis="y", alpha=.25)
-    w = .36
-    axes[1].bar(x - w/2, g["ep"] * 100, width=w, label="Evasão parcial")
-    axes[1].bar(x + w/2, g["demais"] * 100, width=w, label="Demais")
-    axes[1].set_xticks(x, g["pontuacao"], rotation=20, ha="right")
-    axes[1].set_ylabel("Classificados acima de IRE = 33 (%)")
-    axes[1].set_title("Sinalização no limiar convencional")
-    axes[1].grid(axis="y", alpha=.25)
-    axes[1].legend()
-    fig.suptitle("Cenário de evasão parcial em estrato de desempenho normal")
-    salvar(fig, saida, "fig_00_evasao_parcial")
-
-
 def fig_01_fpr(dados: Path, saida: Path):
     df = pd.read_csv(dados / "taxas_equivalentes.csv")
     # Média nas sementes para cada índice/estrutura.
     g = (df.groupby(["estrutura", "indice"], as_index=False)
            .agg(AUC=("AUC", "mean"), sensibilidade=("sensibilidade_FPR_alvo", "mean")))
 
+    nomes = {"estado_compartilhado": "Estado compartilhado", "ruido_independente": "Ruído independente"}
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
-    for estrutura, sub in g.groupby("estrutura"):
+    largura = .38
+    for k, (estrutura, sub) in enumerate(g.groupby("estrutura")):
         x = np.arange(len(sub))
-        axes[0].plot(x, sub["AUC"], marker="o", label=estrutura)
-        axes[1].plot(x, sub["sensibilidade"], marker="o", label=estrutura)
-        axes[0].set_xticks(x, sub["indice"], rotation=25, ha="right")
-        axes[1].set_xticks(x, sub["indice"], rotation=25, ha="right")
+        for ax, col in zip(axes, ["AUC", "sensibilidade"]):
+            ax.bar(x + (k - .5) * largura, sub[col], width=largura, label=nomes[estrutura])
+            ax.set_xticks(x, sub["indice"])
 
     axes[0].set_title("AUC por formulação")
     axes[0].set_ylabel("AUC")
@@ -92,7 +63,7 @@ def fig_01_fpr(dados: Path, saida: Path):
 
 def fig_02_sensor(dados: Path, saida: Path):
     df = pd.read_csv(dados / "erro_sensor.csv")
-    df = (df.groupby("erro_sensor", as_index=False)
+    df = (df.groupby(["reconciliado", "erro_sensor"], as_index=False)
             .agg(erro_abs_a=("erro_abs_a", "mean"),
                  erro_abs_c=("erro_abs_c", "mean"),
                  spearman_ire=("spearman_ire", "mean"),
@@ -105,9 +76,9 @@ def fig_02_sensor(dados: Path, saida: Path):
     ]
     fig, axes = plt.subplots(2, 2, figsize=(10, 7))
     for ax, (col, titulo) in zip(axes.flat, metricas):
-        sub = df[df["erro_sensor"].notna()].sort_values("erro_sensor")
-        x = sub["erro_sensor"] * 100
-        ax.plot(x, sub[col], marker="o", label="média")
+        for reconciliado, sub in df.groupby("reconciliado"):
+            rotulo = "acesso reconciliado com f" if reconciliado else "sem reconciliação"
+            ax.plot(sub["erro_sensor"] * 100, sub[col], marker="o", label=rotulo)
         ax.set_title(titulo)
         ax.set_xlabel("Erro do sensor (%)")
         ax.grid(alpha=.25)
@@ -126,47 +97,61 @@ def fig_02_sensor(dados: Path, saida: Path):
 
 def fig_03_grupos(dados: Path, saida: Path):
     df = pd.read_csv(dados / "bias_grupos.csv")
-    g = (df.groupby(["erro_sensor", "grupo"], as_index=False)
-           .agg(taxa=("taxa_sinalizacao_5pct", "mean"),
-                sensibilidade=("sensibilidade", "mean")))
+    g = df.groupby(["tipo_limiar", "grupo"])[["taxa_sinalizacao", "sensibilidade"]].mean() * 100
+    rotulos = {"G1": "Erro de 5%", "G2": "Erro de 20%"}
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
-    for grupo, sub in g.groupby("grupo"):
-        sub = sub.sort_values("erro_sensor")
-        x = sub["erro_sensor"] * 100
-        axes[0].plot(x, sub["taxa"], marker="o", label=grupo)
-        axes[1].plot(x, sub["sensibilidade"], marker="o", label=grupo)
+    largura = .38
+    for k, (grupo, rotulo) in enumerate(rotulos.items()):
+        sub = g.xs(grupo, level="grupo").loc[["por_grupo", "unico"]]
+        x = np.arange(2) + (k - .5) * largura
+        for ax, col in zip(axes, g.columns):
+            ax.bar_label(ax.bar(x, sub[col], width=largura, label=rotulo), fmt="%.1f")
     axes[0].set_title("Taxa de sinalização")
-    axes[0].set_ylabel("Proporção sinalizada")
+    axes[0].set_ylabel("Estudantes sinalizados (%)")
     axes[1].set_title("Sensibilidade dentro do grupo")
-    axes[1].set_ylabel("Sensibilidade")
+    axes[1].set_ylabel("Sensibilidade (%)")
     for ax in axes:
-        ax.set_xlabel("Erro do sensor (%)")
-        ax.grid(alpha=.25)
-        ax.legend(title="Grupo")
+        ax.set_xticks([0, 1], ["Limiar por grupo", "Limiar único"])
+        ax.margins(y=.35)
+        ax.grid(axis="y", alpha=.25)
+    axes[1].legend(title="Sensor", loc="upper right", ncols=2)
     fig.suptitle("Efeito de erro desigual entre grupos em FPR de referência = 5%")
     salvar(fig, saida, "fig_03_erro_desigual_grupos")
 
-def fig_04_heatmap(dados: Path, saida: Path):
-    df = pd.read_csv(dados / "heatmap_prevalencia_c_resumo.csv")
-    p = np.sort(df["prevalencia"].unique())
-    c = np.sort(df["c_medio_evasao"].unique())
-    z = df.pivot(index="c_medio_evasao", columns="prevalencia", values="delta_auc_media").reindex(index=c, columns=p).values
 
-    fig, ax = plt.subplots(figsize=(9, 5.5))
-    im = ax.imshow(z, origin="lower", aspect="auto", interpolation="nearest")
-    ax.set_xticks(np.arange(len(p)), [f"{v*100:.0f}%" for v in p])
-    ax.set_yticks(np.arange(len(c)), [f"{v:.2f}" for v in c])
-    ax.set_xlabel("Prevalência do grupo de evasão")
-    ax.set_ylabel("c médio no grupo de evasão")
-    ax.set_title("Variação de AUC: IRE condicional − IRE sem acesso")
-    cbar = fig.colorbar(im, ax=ax)
-    cbar.set_label("ΔAUC")
-    # Marcação textual para facilitar leitura
-    for i in range(z.shape[0]):
-        for j in range(z.shape[1]):
-            if np.isfinite(z[i, j]):
-                ax.text(j, i, f"{z[i,j]:+.2f}", ha="center", va="center", fontsize=7)
-    salvar(fig, saida, "fig_04_heatmap_prevalencia_c")
+def fig_04_mapa(dados: Path, saida: Path):
+    """Figura 1 do artigo: delta AUC na grade, por estrutura e formulação."""
+    df = pd.read_csv(dados / "formulacoes_mapa.csv")
+    df = df[df["referencia"] == "F0"]
+    paineis = [
+        ("F1", "fixos", "F1 (IRE, razão) pesos fixos vs. F0"),
+        ("F1", "ajustados", "F1 (IRE, razão) pesos ajustados vs. F0"),
+        ("F2", "fixos", "F2 (agregada) pesos fixos vs. F0"),
+    ]
+    estruturas = [("ruido_independente", "Ruído independente"),
+                  ("fator_compartilhado", "Fator compartilhado")]
+    simbolos = {"ganho": "+", "perda": "−", "neutro": "·"}
+
+    fig, axes = plt.subplots(2, 3, figsize=(14, 7.5), sharex=True, sharey=True)
+    for linha, (estrutura, nome_estrutura) in zip(axes, estruturas):
+        for ax, (formulacao, pesos, titulo) in zip(linha, paineis):
+            sub = df[(df["estrutura"] == estrutura) & (df["formulacao"] == formulacao) & (df["pesos"] == pesos)]
+            z = sub.pivot(index="delta_a", columns="c_evasao", values="delta_auc")
+            r = sub.pivot(index="delta_a", columns="c_evasao", values="regime")
+            im = ax.imshow(z, origin="lower", aspect="auto", cmap="RdBu", vmin=-0.3, vmax=0.3)
+            ax.set_xticks(np.arange(z.shape[1]), [f"{v:.2f}" for v in z.columns])
+            ax.set_yticks(np.arange(z.shape[0]), [f"{v:+.1f}" if v else "0" for v in z.index])
+            ax.set_title(f"{nome_estrutura}\n{titulo}", fontsize=10)
+            for i in range(z.shape[0]):
+                for j in range(z.shape[1]):
+                    cor = "white" if abs(z.iat[i, j]) > 0.18 else "black"
+                    ax.text(j, i, simbolos[r.iat[i, j]], ha="center", va="center", color=cor)
+        linha[0].set_ylabel("Δa = a(evasão) − a(demais)")
+    for ax in axes[1]:
+        ax.set_xlabel("c médio do grupo de evasão")
+    fig.colorbar(im, ax=axes, label="ΔAUC médio (20 sementes)", extend="both", shrink=0.8)
+    fig.suptitle("Efeito de incorporar o acesso (+ ganho, − perda, · neutro; IC 95% bootstrap e |ΔAUC| > 0,01)")
+    salvar(fig, saida, "fig_04_mapa_condicoes")
 
 
 def fig_05_suavizacao(dados: Path, saida: Path):
@@ -233,11 +218,10 @@ def main():
     args = parser.parse_args()
 
     args.saida.mkdir(parents=True, exist_ok=True)
-    fig_00_evasao_parcial(args.dados, args.saida)
     fig_01_fpr(args.dados, args.saida)
     fig_02_sensor(args.dados, args.saida)
     fig_03_grupos(args.dados, args.saida)
-    fig_04_heatmap(args.dados, args.saida)
+    fig_04_mapa(args.dados, args.saida)
     fig_05_suavizacao(args.dados, args.saida)
     fig_06_distribuicao_base(Path(__file__).resolve().parents[1], args.saida)
     fig_07_variancia_condicional(args.saida)

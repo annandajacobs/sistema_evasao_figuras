@@ -1,45 +1,87 @@
 # Sistema de Prevenção à Evasão
 
-Implementação do IRE com a formulação por frequência condicional `c=f/a`, além dos experimentos de robustez.
+Código do artigo "Quando o acesso ao campus melhora um índice de risco de evasão? Um mapa de condições por simulação".
+
+O projeto compara formas de incorporar o acesso físico ao campus a um índice de risco de evasão (IRE), com pesos fixos e com pesos ajustados por regressão logística. Todos os dados são simulados. O estudo não valida um modelo preditivo.
 
 ## Reprodução completa
 
-Para gerar a população-base, executar os experimentos e produzir automaticamente as figuras:
+Requer Python 3.12.3 e as bibliotecas de `requirements.txt`. A partir desta pasta:
 
 ```bash
 python reproduzir_artigo.py
 ```
 
-Esse comando executa, em sequência:
+O comando leva alguns minutos em um único núcleo e executa, em sequência:
 
-1. `main.py 42` — população-base e tabela de risco;
-2. `analises/analise_analitica.py` — identidade da decomposição, monotonicidade e variância de `c`;
-3. `analises/avaliacao_melhorias.py` — experimentos de evasão parcial, FPR fixo, erro de sensor, erro desigual entre grupos, heatmap e suavização;
-4. `analises/figuras_melhorias.py` — geração das figuras em PNG e SVG.
+1. `main.py 42`: população-base (5.000 estudantes, gravada em `dados/seed_42/`);
+2. `analises/analise_analitica.py`: identidade da ausência, derivadas do IRE e variância de `c`;
+3. `analises/sensibilidade_pesos.py`: caracterização da população, pesos, limiares e estabilidade entre sementes;
+4. `analises/avaliacao_melhorias.py`: comparação a FPR fixo, erro de sensor, grupos e suavização;
+5. `analises/mapa_condicoes.py`: grade de 112 cenários com 20 sementes;
+6. `analises/figuras_melhorias.py`: figuras em PNG (300 dpi) e SVG.
 
-## Figuras geradas
+## Escores comparados
 
-A pasta `figuras/` contém:
+`a` é a taxa de acesso, `f` a frequência agregada, `c = f/a` a frequência condicional e `d` o desempenho.
 
-- `fig_00_evasao_parcial` — cenário central de evasão parcial em estrato de desempenho normal;
-- `fig_01_fpr_equivalente` — comparação em taxa de falso alarme de 5%;
-- `fig_02_erro_sensor` — efeito de erro de medição de 5% a 25%;
-- `fig_03_erro_desigual_grupos` — efeito de taxas de erro diferentes entre grupos;
-- `fig_04_heatmap_prevalencia_c` — variação de prevalência e `c` médio;
-- `fig_05_suavizacao` — efeito das pseudocontagens sobre `c`;
-- `fig_06_distribuicao_risco` — distribuição das faixas do IRE na população-base;
-- `fig_07_variancia_condicional` — instabilidade de `c` quando o acesso `a` é baixo.
+| Sigla | Escore | Pesos fixos |
+|---|---|---|
+| F0 | `wf(1-f) + wd(1-d)` (sem acesso) | 0,50; 0,50 |
+| F1 (IRE) | `wa(1-a) + wc(1-c) + wd(1-d)` | 0,30; 0,35; 0,35 |
+| F2 | `wa(1-a) + wf(1-f) + wd(1-d)` | 0,30; 0,35; 0,35 |
+| F3 | `w1(1-a) + w2(a-f) + wd(1-d)` | 0,30; 0,35; 0,35 |
+| F0b | `0,5(1-c) + 0,5(1-d)` (usa acesso indiretamente) | 0,50; 0,50 |
 
-Cada figura é salva em PNG a 300 dpi e também em SVG para edição vetorial.
+## Módulos
 
-## Resultados tabulares
+- `ire.py`: IRE de 0 a 100, frequência condicional e faixas de risco;
+- `formulacoes.py`: escores F0 a F3 e F0b, com pesos fixos ou ajustados;
+- `metricas.py`: AUC, Spearman, calibração de limiar e taxas;
+- `geradores.py`: população-base;
+- `gerador_grade.py`: gerador da grade de condições;
+- `gerador_mecanistico.py`: gerador com estado latente.
 
-A pasta `resultados_melhorias/` contém os CSVs usados diretamente pelas figuras, incluindo:
+## Sementes
 
-- `evasao_parcial.csv` e `evasao_parcial_resumo.csv`;
-- `taxas_equivalentes.csv` e `taxas_equivalentes_intervalos.csv`;
-- `erro_sensor.csv` e `erro_sensor_intervalos.csv`;
-- `bias_grupos.csv`;
-- `heatmap_prevalencia_c.csv` e `heatmap_prevalencia_c_resumo.csv`;
-- `suavizacao_pseudocontagens.csv`.
+- População-base: 42, com 1, 7, 123 e 2024 na verificação de estabilidade;
+- Grade de condições: 1000 a 1019;
+- Gerador mecanístico: 1, 7, 42, 123 e 2024.
 
+## Correspondência com o artigo
+
+Os arquivos ficam em `resultados_melhorias/` e `figuras/`.
+
+| Artigo | Arquivo |
+|---|---|
+| Tabela 3 | `populacao_base_faixas.csv` |
+| Tabela 4 e correlações (4.1) | `populacao_base_descritivas.csv`, `populacao_base_correlacoes.csv` |
+| Comparação com IREf (4.1) | `populacao_base_comparacao.csv` |
+| Estabilidade entre sementes (4.1) | `estabilidade_sementes.csv` |
+| Tabela 5 | `sensibilidade_pesos.csv`, `sensibilidade_pesos_grade.csv` |
+| Tabela 6 e comparação com F0b (4.5) | `formulacoes_regimes.csv` |
+| Figura 1 | `formulacoes_mapa.csv`, `fig_04_mapa_condicoes` |
+| Efeitos por sinal de Δa (4.3) | `formulacoes_sinal_delta_a.csv` |
+| Tabela 7 | `coeficiente_acesso.csv` |
+| Limites de ΔAUC (4.3) | `sensibilidade_limite_auc.csv` |
+| Controle do FPR (4.3) | `controle_fpr.csv` |
+| Prevalência (4.3) | `prevalencia.csv` |
+| Equivalência entre formulações (4.4) | `equivalencia_f2_f3.csv`, `equivalencia_f1_f2.csv` |
+| Tabela 8 | `taxas_equivalentes.csv`, `fig_01_fpr_equivalente` |
+| Erro de medição e reconciliação (4.7) | `erro_sensor.csv`, `fig_02_erro_sensor` |
+| Dois grupos com erro desigual (3.8) | `bias_grupos.csv`, `fig_03_erro_desigual_grupos` |
+| Suavização (4.7) | `suavizacao_resumo.csv`, `suavizacao_pseudocontagens.csv`, `fig_05_suavizacao` |
+| Tabela 9 | `variancia_condicional.csv`, `fig_07_variancia_condicional` |
+
+`formulacoes_replicas.csv` traz as métricas de cada réplica da grade. `fig_06_distribuicao_risco` mostra as faixas da Tabela 3.
+
+## Painel
+
+```bash
+cd analises
+streamlit run dashboard.py
+```
+
+## Reconhecimento facial
+
+O módulo `reconhecimento_facial/` não foi usado nos experimentos e é distribuído sem nenhuma imagem.

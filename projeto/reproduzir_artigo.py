@@ -16,8 +16,10 @@ def run(*args):
 
 def main():
     run("main.py", "42")
-    run("analises/analise_analitica.py")
+    run("analises/analise_analitica.py", "--saida", "resultados_melhorias")
+    run("analises/sensibilidade_pesos.py", "--saida", "resultados_melhorias")
     run("analises/avaliacao_melhorias.py", "--saida", "resultados_melhorias")
+    run("analises/mapa_condicoes.py", "--saida", "resultados_melhorias")
     run("analises/figuras_melhorias.py", "--dados", "resultados_melhorias", "--saida", "figuras")
     print("\nReprodução concluída.")
     print(f"Resultados: {ROOT / 'resultados_melhorias'}")

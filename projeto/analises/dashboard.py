@@ -177,7 +177,7 @@ with st.sidebar:
 
     pasta = st.text_input(
         "Pasta dos dados",
-        value="../dados/seed_10",
+        value="../dados/seed_42",
         help="Caminho relativo para a pasta gerada pelo main.py",
     )
 

@@ -1,8 +1,11 @@
 import os
 import pandas as pd
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
 
 def carregar_bairros():
-    df = pd.read_excel("recursos/bairros.xlsx")
+    df = pd.read_excel(RAIZ / "recursos" / "bairros.xlsx")
     return df.groupby("NM_DIST")["NM_BAIRRO"].apply(list).to_dict()
 
 def salvar_dados(seed, cursos, disciplinas, estudantes, matriculas,

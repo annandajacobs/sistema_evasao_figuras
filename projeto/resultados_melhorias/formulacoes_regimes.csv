@@ -1,0 +1,17 @@
+referencia,formulacao,pesos,estrutura,ganho,neutro,perda
+F0,F0b,fixos,fator_compartilhado,39,6,11
+F0,F0b,fixos,ruido_independente,33,10,13
+F0,F1,ajustados,fator_compartilhado,36,20,0
+F0,F1,ajustados,ruido_independente,34,22,0
+F0,F1,fixos,fator_compartilhado,32,19,5
+F0,F1,fixos,ruido_independente,25,29,2
+F0,F2,ajustados,fator_compartilhado,36,20,0
+F0,F2,ajustados,ruido_independente,33,23,0
+F0,F2,fixos,fator_compartilhado,10,8,38
+F0,F2,fixos,ruido_independente,5,12,39
+F0,F3,ajustados,fator_compartilhado,36,20,0
+F0,F3,ajustados,ruido_independente,33,23,0
+F0,F3,fixos,fator_compartilhado,30,22,4
+F0,F3,fixos,ruido_independente,27,26,3
+F0b,F1,fixos,fator_compartilhado,16,5,35
+F0b,F1,fixos,ruido_independente,17,7,32

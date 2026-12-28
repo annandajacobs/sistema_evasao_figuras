@@ -14,15 +14,9 @@ from geradores import (
 from storage import carregar_bairros, salvar_dados
 
 
-def main():
-    if len(sys.argv) < 2:
-        print("Uso: python main.py <seed>")
-        sys.exit(1)
-
-    seed = int(sys.argv[1])
+def gerar_populacao_base(seed: int) -> dict:
+    """Gera em memória a população-base completa de uma semente."""
     configurar_seed(seed)
-
-    print(f" \n Geração controlada — seed={seed} \n")
 
     cursos = gerar_cursos()
     disciplinas = gerar_disciplinas()
@@ -40,8 +34,27 @@ def main():
         estudantes, matriculas, frequencia, presenca_campus, medidas_latentes
     )
 
-    salvar_dados(seed, cursos, disciplinas, estudantes, matriculas,
-                 frequencia, presenca_campus, tabela_risco)
+    return {
+        "cursos": cursos,
+        "disciplinas": disciplinas,
+        "estudantes": estudantes,
+        "matriculas": matriculas,
+        "frequencia": frequencia,
+        "presenca_campus": presenca_campus,
+        "tabela_risco": tabela_risco,
+    }
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("Uso: python main.py <seed>")
+        sys.exit(1)
+
+    seed = int(sys.argv[1])
+
+    print(f" \n Geração controlada — seed={seed} \n")
+
+    salvar_dados(seed, **gerar_populacao_base(seed))
 
     print(" \n Geração concluída com totalizações verificadas.")
 

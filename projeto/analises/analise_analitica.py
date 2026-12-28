@@ -1,6 +1,9 @@
 """Bloco analítico da revisão do IRE."""
 from __future__ import annotations
 
+import argparse
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -52,6 +55,12 @@ def tabela_analitica():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--saida", type=Path, default=Path("resultados_melhorias"))
+    saida = parser.parse_args().saida
+    saida.mkdir(parents=True, exist_ok=True)
+    tabela_analitica().to_csv(saida / "variancia_condicional.csv", index=False)
+
     print("Identidade 1-f = (1-a) + a(1-c)")
     print(pd.DataFrame([
         decomposicao_ausencia(0.2, 0.4),
