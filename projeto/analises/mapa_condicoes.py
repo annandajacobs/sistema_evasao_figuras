@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from formulacoes import PESOS_FIXOS, ajustar_logistica, escore_fixo, variaveis
-from gerador_grade import ESTRUTURAS, PREVALENCIA, gerar_populacao_grade
+from gerador_grade import D_EVASAO, ESTRUTURAS, PREVALENCIA, gerar_populacao_grade
 from metricas import auc, limiar_fpr, spearman, taxas
 
 DELTAS_A = [-0.3, -0.2, -0.1, 0.0, 0.1, 0.2, 0.3]
@@ -53,13 +53,15 @@ def dividir_estratificado(y, rng):
     return tuple(np.concatenate(p) for p in partes)
 
 
-def avaliar_replica(seed, delta_a, c_evasao, estrutura, prevalencia=PREVALENCIA):
+def avaliar_replica(seed, delta_a, c_evasao, estrutura, prevalencia=PREVALENCIA,
+                    d_evasao=D_EVASAO):
     """Avalia todos os escores em uma réplica.
 
     Retorna as métricas no teste e a correlação de Spearman entre F2 e F3 ajustadas.
     """
     rng = np.random.default_rng(seed)
-    df = gerar_populacao_grade(rng, delta_a, c_evasao, estrutura, prevalencia)
+    df = gerar_populacao_grade(rng, delta_a, c_evasao, estrutura, prevalencia,
+                               d_evasao=d_evasao)
     y = df["y"].to_numpy()
     medidas = [df[v].to_numpy() for v in ("a", "f", "c", "d")]
     treino, valid, teste = dividir_estratificado(y, rng)
@@ -85,13 +87,13 @@ def avaliar_replica(seed, delta_a, c_evasao, estrutura, prevalencia=PREVALENCIA)
     return linhas, rho
 
 
-def executar_grade():
+def executar_grade(d_evasao=D_EVASAO):
     linhas, rhos = [], []
     for estrutura in ESTRUTURAS:
         for delta_a in DELTAS_A:
             for c in C_EVASAO:
                 for seed in SEMENTES:
-                    r, rho = avaliar_replica(seed, delta_a, c, estrutura)
+                    r, rho = avaliar_replica(seed, delta_a, c, estrutura, d_evasao=d_evasao)
                     linhas.extend(r)
                     rhos.append({"estrutura": estrutura, "delta_a": delta_a, "c_evasao": c,
                                  "seed": seed, "spearman": rho})

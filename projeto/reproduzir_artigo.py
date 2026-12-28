@@ -20,6 +20,7 @@ def main():
     run("analises/sensibilidade_pesos.py", "--saida", "resultados_melhorias")
     run("analises/avaliacao_melhorias.py", "--saida", "resultados_melhorias")
     run("analises/mapa_condicoes.py", "--saida", "resultados_melhorias")
+    run("analises/sensibilidade_desempenho.py", "--saida", "resultados_melhorias")
     run("analises/figuras_melhorias.py", "--dados", "resultados_melhorias", "--saida", "figuras")
     print("\nReprodução concluída.")
     print(f"Resultados: {ROOT / 'resultados_melhorias'}")

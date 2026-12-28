@@ -29,6 +29,7 @@ def gerar_populacao_grade(
     estrutura: str = "ruido_independente",
     prevalencia: float = PREVALENCIA,
     n: int = TOTAL_ESTUDANTES,
+    d_evasao: float = D_EVASAO,
 ) -> pd.DataFrame:
     """Gera uma réplica com as colunas y, a, f, c e d."""
     if estrutura not in ESTRUTURAS:
@@ -49,7 +50,7 @@ def gerar_populacao_grade(
 
     a = np.clip(ACESSO_MEDIO + delta_a * y + ruido(), 0.05, 1.0)
     c = np.clip(np.where(y == 1, c_evasao, C_DEMAIS) + ruido(), 0.0, 1.0)
-    d = np.clip(np.where(y == 1, D_EVASAO, D_DEMAIS) + ruido(), 0.0, 1.0)
+    d = np.clip(np.where(y == 1, d_evasao, D_DEMAIS) + ruido(), 0.0, 1.0)
 
     # Registros diários; a, f e c são recalculados a partir deles.
     campus = rng.random((n, TOTAL_AULAS)) < a[:, None]

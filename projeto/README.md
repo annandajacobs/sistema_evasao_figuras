@@ -12,14 +12,15 @@ Requer Python 3.12.3 e as bibliotecas de `requirements.txt`. A partir desta past
 python reproduzir_artigo.py
 ```
 
-O comando leva alguns minutos em um único núcleo e executa, em sequência:
+O comando leva alguns minutos e executa, em sequência (só a etapa 6 usa mais de um núcleo, até quatro):
 
 1. `main.py 42`: população-base (5.000 estudantes, gravada em `dados/seed_42/`);
 2. `analises/analise_analitica.py`: identidade da ausência, derivadas do IRE e variância de `c`;
 3. `analises/sensibilidade_pesos.py`: caracterização da população, pesos, limiares e estabilidade entre sementes;
 4. `analises/avaliacao_melhorias.py`: comparação a FPR fixo, erro de sensor, grupos e suavização;
 5. `analises/mapa_condicoes.py`: grade de 112 cenários com 20 sementes;
-6. `analises/figuras_melhorias.py`: figuras em PNG (300 dpi) e SVG.
+6. `analises/sensibilidade_desempenho.py`: repetição da grade com desempenho mais discriminativo;
+7. `analises/figuras_melhorias.py`: figuras em PNG (300 dpi) e SVG.
 
 ## Escores comparados
 
@@ -67,6 +68,7 @@ Os arquivos ficam em `resultados_melhorias/` e `figuras/`.
 | Limites de ΔAUC (4.3) | `sensibilidade_limite_auc.csv` |
 | Controle do FPR (4.3) | `controle_fpr.csv` |
 | Prevalência (4.3) | `prevalencia.csv` |
+| Poder discriminativo do desempenho (4.3) | `sensibilidade_desempenho.csv` |
 | Equivalência entre formulações (4.4) | `equivalencia_f2_f3.csv`, `equivalencia_f1_f2.csv` |
 | Tabela 9 | `taxas_equivalentes.csv`, `fig_01_fpr_equivalente` |
 | Erro de medição e reconciliação (4.7) | `erro_sensor.csv`, `fig_02_erro_sensor` |
