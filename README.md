@@ -6,13 +6,14 @@ O projeto compara formas de incorporar o acesso físico ao campus a um índice d
 
 ## Reprodução completa
 
-Requer Python 3.12.3 e as bibliotecas de `requirements.txt`. A partir desta pasta:
+Requer Python 3.12.3 e as bibliotecas de `projeto/requirements.txt`. A partir da raiz do repositório:
 
 ```bash
+cd projeto
 python reproduzir_artigo.py
 ```
 
-O comando leva alguns minutos e executa, em sequência (só a etapa 6 usa mais de um núcleo, até quatro):
+O comando leva alguns minutos e executa, em sequência (só as etapas 6 e 7 usam mais de um núcleo, até quatro):
 
 1. `main.py 42`: população-base (5.000 estudantes, gravada em `dados/seed_42/`);
 2. `analises/analise_analitica.py`: identidade da ausência, derivadas do IRE e variância de `c`;
@@ -20,7 +21,8 @@ O comando leva alguns minutos e executa, em sequência (só a etapa 6 usa mais d
 4. `analises/avaliacao_melhorias.py`: comparação a FPR fixo, erro de sensor, grupos e suavização;
 5. `analises/mapa_condicoes.py`: grade de 112 cenários com 20 sementes;
 6. `analises/sensibilidade_desempenho.py`: repetição da grade com desempenho mais discriminativo;
-7. `analises/figuras_melhorias.py`: figuras em PNG (300 dpi) e SVG.
+7. `analises/erro_sensor_grade.py`: repetição da grade com erro de sensor;
+8. `analises/figuras_melhorias.py`: figuras em PNG (300 dpi) e SVG.
 
 ## Escores comparados
 
@@ -34,7 +36,7 @@ O comando leva alguns minutos e executa, em sequência (só a etapa 6 usa mais d
 | F3 | `w1(1-a) + w2(a-f) + wd(1-d)` | 0,30; 0,35; 0,35 |
 | F0b | `0,5(1-c) + 0,5(1-d)` (usa acesso indiretamente) | 0,50; 0,50 |
 
-## Módulos
+## Módulos (em `projeto/`)
 
 - `ire.py`: IRE de 0 a 100, frequência condicional e faixas de risco;
 - `formulacoes.py`: escores F0 a F3 e F0b, com pesos fixos ou ajustados;
@@ -51,7 +53,7 @@ O comando leva alguns minutos e executa, em sequência (só a etapa 6 usa mais d
 
 ## Correspondência com o artigo
 
-Os arquivos ficam em `resultados_melhorias/` e `figuras/`.
+Os arquivos ficam em `projeto/resultados_melhorias/` e `projeto/figuras/`.
 
 | Artigo | Arquivo |
 |---|---|
@@ -72,6 +74,7 @@ Os arquivos ficam em `resultados_melhorias/` e `figuras/`.
 | Equivalência entre formulações (4.4) | `equivalencia_f2_f3.csv`, `equivalencia_f1_f2.csv` |
 | Tabela 9 | `taxas_equivalentes.csv`, `fig_01_fpr_equivalente` |
 | Erro de medição e reconciliação (4.7) | `erro_sensor.csv`, `fig_02_erro_sensor` |
+| Erro de sensor na grade (4.7) | `erro_sensor_grade.csv` |
 | Dois grupos com erro desigual (3.8) | `bias_grupos.csv`, `fig_03_erro_desigual_grupos` |
 | Suavização (4.7) | `suavizacao_resumo.csv`, `suavizacao_pseudocontagens.csv`, `fig_05_suavizacao` |
 | Tabela 10 | `variancia_condicional.csv`, `fig_07_variancia_condicional` |
@@ -81,7 +84,7 @@ Os arquivos ficam em `resultados_melhorias/` e `figuras/`.
 ## Painel
 
 ```bash
-cd analises
+cd projeto/analises
 streamlit run dashboard.py
 ```
 
