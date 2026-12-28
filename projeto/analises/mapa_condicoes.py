@@ -3,12 +3,12 @@
 Saídas (em --saida):
 - formulacoes_replicas.csv: uma linha por estrutura, célula, semente, pesos e escore;
 - formulacoes_mapa.csv: delta AUC médio, IC de 95% e regime por célula;
-- formulacoes_regimes.csv: contagem de ganho/neutro/perda (Tabela 6);
+- formulacoes_regimes.csv: contagem de ganho/neutro/perda (Tabela 7);
 - formulacoes_sinal_delta_a.csv: efeitos agrupados pelo sinal de delta_a;
 - sensibilidade_limite_auc.csv: ganhos com limites de 0,005, 0,01 e 0,02;
 - equivalencia_f2_f3.csv e equivalencia_f1_f2.csv: pesos ajustados (Seção 4.4);
 - controle_fpr.csv: FPR observado no teste;
-- coeficiente_acesso.csv: sinal do coeficiente de (1-a) (Tabela 7);
+- coeficiente_acesso.csv: sinal do coeficiente de (1-a) (Tabela 8);
 - prevalencia.csv: verificação com prevalências de 2% a 20%.
 """
 from __future__ import annotations
@@ -197,7 +197,7 @@ def controle_fpr(replicas):
 
 
 def coeficiente_acesso(replicas):
-    """Tabela 7: ruído independente, 10 primeiras sementes da grade."""
+    """Tabela 8: ruído independente, 10 primeiras sementes da grade."""
     r = replicas[
         (replicas["estrutura"] == "ruido_independente") & (replicas["pesos"] == "ajustados")
         & (replicas["formulacao"] == "F1") & replicas["delta_a"].isin([-0.3, 0.0, 0.3])

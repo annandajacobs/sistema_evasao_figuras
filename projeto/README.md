@@ -54,26 +54,27 @@ Os arquivos ficam em `resultados_melhorias/` e `figuras/`.
 
 | Artigo | Arquivo |
 |---|---|
-| Tabela 3 | `populacao_base_faixas.csv` |
-| Tabela 4 e correlações (4.1) | `populacao_base_descritivas.csv`, `populacao_base_correlacoes.csv` |
+| Tabela 3 | parâmetros em `gerador_mecanistico.py` |
+| Tabela 4 | `populacao_base_faixas.csv` |
+| Tabela 5 e correlações (4.1) | `populacao_base_descritivas.csv`, `populacao_base_correlacoes.csv` |
 | Comparação com IREf (4.1) | `populacao_base_comparacao.csv` |
 | Estabilidade entre sementes (4.1) | `estabilidade_sementes.csv` |
-| Tabela 5 | `sensibilidade_pesos.csv`, `sensibilidade_pesos_grade.csv` |
-| Tabela 6 e comparação com F0b (4.5) | `formulacoes_regimes.csv` |
+| Tabela 6 | `sensibilidade_pesos.csv`, `sensibilidade_pesos_grade.csv` |
+| Tabela 7 e comparação com F0b (4.5) | `formulacoes_regimes.csv` |
 | Figura 1 | `formulacoes_mapa.csv`, `fig_04_mapa_condicoes` |
 | Efeitos por sinal de Δa (4.3) | `formulacoes_sinal_delta_a.csv` |
-| Tabela 7 | `coeficiente_acesso.csv` |
+| Tabela 8 | `coeficiente_acesso.csv` |
 | Limites de ΔAUC (4.3) | `sensibilidade_limite_auc.csv` |
 | Controle do FPR (4.3) | `controle_fpr.csv` |
 | Prevalência (4.3) | `prevalencia.csv` |
 | Equivalência entre formulações (4.4) | `equivalencia_f2_f3.csv`, `equivalencia_f1_f2.csv` |
-| Tabela 8 | `taxas_equivalentes.csv`, `fig_01_fpr_equivalente` |
+| Tabela 9 | `taxas_equivalentes.csv`, `fig_01_fpr_equivalente` |
 | Erro de medição e reconciliação (4.7) | `erro_sensor.csv`, `fig_02_erro_sensor` |
 | Dois grupos com erro desigual (3.8) | `bias_grupos.csv`, `fig_03_erro_desigual_grupos` |
 | Suavização (4.7) | `suavizacao_resumo.csv`, `suavizacao_pseudocontagens.csv`, `fig_05_suavizacao` |
-| Tabela 9 | `variancia_condicional.csv`, `fig_07_variancia_condicional` |
+| Tabela 10 | `variancia_condicional.csv`, `fig_07_variancia_condicional` |
 
-`formulacoes_replicas.csv` traz as métricas de cada réplica da grade. `fig_06_distribuicao_risco` mostra as faixas da Tabela 3.
+`formulacoes_replicas.csv` traz as métricas de cada réplica da grade. `fig_06_distribuicao_risco` mostra as faixas da Tabela 4.
 
 ## Painel
 

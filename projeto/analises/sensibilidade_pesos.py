@@ -4,10 +4,10 @@ Corresponde às Seções 4.1 e 4.2 do artigo. Lê a população gerada por
 `main.py 42` e regenera em memória as demais sementes de estabilidade.
 
 Saídas (em --saida):
-- populacao_base_faixas.csv: distribuição por faixa do IRE (Tabela 3);
-- populacao_base_descritivas.csv e populacao_base_correlacoes.csv (Tabela 4);
+- populacao_base_faixas.csv: distribuição por faixa do IRE (Tabela 4);
+- populacao_base_descritivas.csv e populacao_base_correlacoes.csv (Tabela 5);
 - populacao_base_comparacao.csv: IRE contra a formulação agregada (IREf);
-- sensibilidade_pesos.csv: resumo dos cenários (Tabela 5);
+- sensibilidade_pesos.csv: resumo dos cenários (Tabela 6);
 - sensibilidade_pesos_grade.csv: cada combinação de pesos avaliada;
 - estabilidade_sementes.csv: proporção de alto risco por semente.
 """
